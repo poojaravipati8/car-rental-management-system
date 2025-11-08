@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: carrental-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: carrental
+    # No host port mapping to avoid conflicts; services will communicate over the compose network
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./carrental-backend
+      dockerfile: Dockerfile
+    image: carrental-backend:latest
+    container_name: carrental-backend
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/carrental
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+    # Bind backend to a different host port to avoid conflicts (host:container)
+    ports:
+      - "8083:8080"
+
+  frontend:
+    build:
+      context: ./carrental-frontend
+      dockerfile: Dockerfile
+    image: carrental-frontend:latest
+    container_name: carrental-frontend
+    depends_on:
+      - backend
+    # Expose frontend on host port 8082 to avoid conflicts with existing services
+    ports:
+      - "8082:80"
+
+volumes:
+  mysql-data:
+    name: carrental-mysql-data

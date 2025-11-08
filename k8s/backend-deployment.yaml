@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carrental-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carrental-backend
+  template:
+    metadata:
+      labels:
+        app: carrental-backend
+    spec:
+      containers:
+      - name: carrental-backend
+        image: carrental-backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:mysql://mysql-service:3306/carrental
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: username
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: carrental-backend-service
+spec:
+  selector:
+    app: carrental-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP

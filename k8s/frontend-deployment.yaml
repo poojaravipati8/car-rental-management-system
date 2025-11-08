@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carrental-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carrental-frontend
+  template:
+    metadata:
+      labels:
+        app: carrental-frontend
+    spec:
+      containers:
+      - name: carrental-frontend
+        image: carrental-frontend:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: carrental-frontend-service
+spec:
+  selector:
+    app: carrental-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+  type: LoadBalancer
